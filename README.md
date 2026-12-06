@@ -1,19 +1,20 @@
 # Baharan Language Academy
 
-Persian / English public academy website with Cloudflare Worker API and D1.
+وب‌سایت استاتیک آکادمی زبان بهاران (فارسی / انگلیسی).
 
-- Public website: https://baharanlanguageacademy.github.io/
-- Worker API: https://baharanlanguageacademy-github-io.baharanlanguageacademy.workers.dev
-- Worker name: baharanlanguageacademy-github-io
-- D1 binding: DB
-- D1 database ID: fa500d92-a250-497c-9f64-6d1b95fda624
+- وب‌سایت: https://baharanlanguageacademy.github.io/
+- میزبانی و انتشار: اتصال مستقیم مخزن GitHub به سرویس هاست
+- با هر Push به شاخه main، Build و انتشار خودکار انجام می‌شود.
 
-## Cloudflare configuration
-Set ALLOWED_ORIGIN to https://baharanlanguageacademy.github.io (no trailing slash).
-Set secrets BOOTSTRAP_SECRET and JWT_SECRET.
-The Worker uses D1 binding DB. Apply worker/migrations/0001_initial.sql before using authentication.
+## امکانات سایت
+- معرفی آکادمی و خدمات آموزشی
+- آموزش حضوری و آنلاین
+- نمایش ویژگی‌ها: اساتید متخصص، تعیین سطح رایگان، کلاس کودکان و بزرگسالان، مکالمه و آمادگی آزمون‌ها، محیط پویا و پشتیبانی
+- اطلاعات تماس: +989904684080 و baharanlanguage@gmail.com
+- طراحی واکنش‌گرا و تغییر زبان فارسی / انگلیسی
+- لوگوی رسمی بهاران به‌عنوان لوگو و favicon
 
-GitHub Pages serves the public website. The Worker serves API endpoints and redirects its root URL to the public site. D1 stores account and academy records. Aparat hosts lesson videos; only metadata and URLs belong in D1.
+## نکته زیرساخت
+این نسخه فقط وب‌سایت استاتیک است و برای نمایش صفحات عمومی به Worker API، D1، متغیر محیطی یا Secret نیاز ندارد. بنابراین تنظیم Runtime Variables و Bindings برای انتشار همین سایت لازم نیست. با ثبت تغییر در مخزن، سرویس متصل‌شده باید Build و Deploy را خودکار اجرا کند.
 
-## Current scope
-The current API foundation includes initial owner bootstrap, login, session validation and audit logging. Full course/user CRUD, payments and lesson delivery are not yet implemented. Online payments are not enabled.
+فایل‌های قدیمی داخل پوشه worker صرفاً کد باقی‌مانده از نمونه اولیه هستند و در فرآیند انتشار وب‌سایت استاتیک استفاده نمی‌شوند.
