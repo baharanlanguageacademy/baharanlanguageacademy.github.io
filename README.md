@@ -1,20 +1,59 @@
 # Baharan Language Academy
 
-وب‌سایت استاتیک آکادمی زبان بهاران (فارسی / انگلیسی).
+وب‌سایت و سامانهٔ آموزشی آکادمی زبان بهاران.
 
 - وب‌سایت: https://baharanlanguageacademy.github.io/
-- میزبانی و انتشار: اتصال مستقیم مخزن GitHub به سرویس هاست
-- با هر Push به شاخه main، Build و انتشار خودکار انجام می‌شود.
+- مخزن: https://github.com/baharanlanguageacademy/baharanlanguageacademy.github.io
+- انتشار صفحات عمومی: GitHub Pages با هر Push به شاخهٔ main
+- Backend: Cloudflare Worker
+- Database: Cloudflare D1
+- AI: Cloudflare Workers AI binding
 
-## امکانات سایت
-- معرفی آکادمی و خدمات آموزشی
-- آموزش حضوری و آنلاین
-- نمایش ویژگی‌ها: اساتید متخصص، تعیین سطح رایگان، کلاس کودکان و بزرگسالان، مکالمه و آمادگی آزمون‌ها، محیط پویا و پشتیبانی
-- اطلاعات تماس: +989904684080 و baharanlanguage@gmail.com
-- طراحی واکنش‌گرا و تغییر زبان فارسی / انگلیسی
-- لوگوی رسمی بهاران به‌عنوان لوگو و favicon
+## امکانات فعلی کد
+- وب‌سایت فارسی و انگلیسی با طراحی واکنش‌گرا و لوگوی رسمی
+- کاتالوگ دوره‌ها؛ نمایش دوره‌های منتشرشده از API
+- ورود امن با PBKDF2 و نشست امضاشده
+- نقش‌های owner، admin، developer و student
+- ساخت و ویرایش و بایگانی دوره‌ها
+- ثبت جلسات و لینک ویدیوی آپارات
+- ساخت حساب کاربران و مدیران و فعال/غیرفعال‌سازی حساب
+- تنظیمات آکادمی و تغییر رمز
+- پنل مجزای برنامه‌نویس، سلامت سرویس و گزارش رخدادها
+- دستیار هوشمند با Workers AI و ثبت تاریخچهٔ درخواست‌ها
+- پوستهٔ روشن و تیره با رنگ صورتی هماهنگ با برند
 
-## نکته زیرساخت
-این نسخه فقط وب‌سایت استاتیک است و برای نمایش صفحات عمومی به Worker API، D1، متغیر محیطی یا Secret نیاز ندارد. بنابراین تنظیم Runtime Variables و Bindings برای انتشار همین سایت لازم نیست. با ثبت تغییر در مخزن، سرویس متصل‌شده باید Build و Deploy را خودکار اجرا کند.
+## راه‌اندازی خودکار Backend
+Workflow فایل `.github/workflows/deploy-worker.yml` با تغییرات پوشهٔ `worker`، ابتدا Migrationهای D1 و سپس Worker را منتشر می‌کند.
 
-فایل‌های قدیمی داخل پوشه worker صرفاً کد باقی‌مانده از نمونه اولیه هستند و در فرآیند انتشار وب‌سایت استاتیک استفاده نمی‌شوند.
+برای فعال شدن این Workflow، در GitHub > Settings > Secrets and variables > Actions دو Secret لازم است:
+- `CLOUDFLARE_API_TOKEN`: توکن API با دسترسی ویرایش Workers و D1 در حساب مربوط
+- `CLOUDFLARE_ACCOUNT_ID`: شناسه حساب Cloudflare
+
+Worker همچنین به دو Secret امن در تنظیمات خودش نیاز دارد:
+- `JWT_SECRET`
+- `BOOTSTRAP_SECRET`
+
+اگر این دو Secret از قبل روی Worker تنظیم شده باشند، Deploy آن‌ها را حفظ می‌کند. در غیر این صورت، باید یک‌بار در تنظیمات Worker ساخته شوند. پس از Deploy، وضعیت `authConfigured` در `/api/health` باید true باشد.
+
+## راه‌اندازی پایگاه داده
+Migrationها در `worker/migrations/` نگهداری می‌شوند:
+- `0001_initial.sql`
+- `0002_academy_operations.sql`
+
+Workflow آن‌ها را با Wrangler روی D1 از راه دور اجرا می‌کند. اجرای موفق مرحلهٔ `Apply D1 migrations` نشانهٔ آماده شدن ساختار پایگاه داده است.
+
+## ورود اولیه و امنیت
+- حساب owner از فرم راه‌اندازی اولیه در `login.html` ساخته می‌شود.
+- رمز اولیه باید حداقل ۱۲ کاراکتر باشد.
+- owner از داخل پنل برای مدیر، برنامه‌نویس و زبان‌آموز حساب می‌سازد.
+- رمزهای پیش‌فرض و مشترک در کد قرار داده نشده‌اند.
+- پس از ساخت owner، کلید راه‌اندازی اولیه را از Worker حذف کنید.
+
+## آدرس‌ها
+- ورود: https://baharanlanguageacademy.github.io/login.html
+- پنل مدیریت: https://baharanlanguageacademy.github.io/dashboard.html
+- پنل برنامه‌نویس: https://baharanlanguageacademy.github.io/developer.html
+- سلامت Backend: https://baharanlanguageacademy-github-io.baharanlanguageacademy.workers.dev/api/health
+
+## محدودیت‌های تحویل
+اتصال درگاه پرداخت، پیامک/ایمیل تراکنشی، کلاس آنلاین زنده، ویدیوی میزبانی‌شده در سرویس اختصاصی و فرایندهای مالی تا زمان اتصال سرویس‌دهنده و آزمون نهایی، فعال محسوب نمی‌شوند. لینک ویدیوهای آموزشی از آپارات دریافت می‌شود.
