@@ -12,4 +12,4 @@ binding = "AI"
 
 [vars]
 ALLOWED_ORIGIN = "https://baharanlanguageacademy.github.io"
-AI_MODEL = "@cf/meta/llama-3.1-8b-instruct"
+AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast"
