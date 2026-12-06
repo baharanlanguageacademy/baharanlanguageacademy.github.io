@@ -14,3 +14,6 @@
 .brand-light .brand-logo{width:50px;height:50px}
 .footer-contact a{white-space:nowrap}
 @media(max-width:620px){.brand-logo{width:42px;height:42px}}
+
+/* Bootstrap icon alignment */
+.bi{display:inline-block;line-height:1;vertical-align:-.12em}.menu-toggle .bi{font-size:21px}.note-icon{font-size:19px}.art-flower{font-size:30px}.footer-flower{font-size:30px}
