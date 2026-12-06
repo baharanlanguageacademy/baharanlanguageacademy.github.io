@@ -7,7 +7,7 @@ binding = "DB"
 database_name = "baharan-academy-db"
 database_id = "fa500d92-a250-497c-9f64-6d1b95fda624"
 
-[[ai]]
+[ai]
 binding = "AI"
 
 [vars]
