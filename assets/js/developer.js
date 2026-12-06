@@ -1,4 +1,4 @@
-const API="https://baharanlanguageacademy-github-io.baharanlanguageacademy.workers.dev",token=sessionStorage.getItem("baharan-session"),$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const API="https://baharan-academy-api.baharanlanguageacademy.workers.dev",token=sessionStorage.getItem("baharan-session"),$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function api(path,opts={}){const r=await fetch(API+path,{...opts,headers:{"content-type":"application/json","Authorization":"Bearer "+token,...opts.headers}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||"درخواست انجام نشد");return d}
 function notify(s,b=false){const n=$("#devNotice");n.hidden=false;n.textContent=s;n.className="dash-notice"+(b?" is-error":"");setTimeout(()=>n.hidden=true,5000)}
