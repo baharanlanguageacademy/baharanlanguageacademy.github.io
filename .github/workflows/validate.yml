@@ -22,6 +22,7 @@ jobs:
           node --input-type=module --check < worker/src/index.js
           node --check assets/js/app.js
           node --check assets/js/dashboard.js
+          node --check assets/js/developer.js
       - name: Validate D1 migration with SQLite
         run: |
           python3 - <<'PY'
