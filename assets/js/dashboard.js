@@ -1,4 +1,4 @@
-const API="https://baharanlanguageacademy-github-io.baharanlanguageacademy.workers.dev";
+const API="https://baharan-academy-api.baharanlanguageacademy.workers.dev";
 const token=sessionStorage.getItem("baharan-session"),$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const labels={owner:"مالک سامانه",admin:"مدیر آکادمی",developer:"برنامه‌نویس",student:"زبان‌آموز"};
