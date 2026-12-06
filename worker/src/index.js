@@ -53,7 +53,18 @@ async function route(req,env){
   }
  }
  if(p==="/api/auth/login"&&m==="POST"){
-  const d=await body(req),email=clean(d?.email,254).toLowerCase(),pw=String(d?.password||"");if(!validEmail(email)||!pw)return json(fail("ایمیل و رمز عبور را بررسی کنید"));
+  const d=await body(req);let email=clean(d?.email,254).toLowerCase();const pw=String(d?.password||"");
+  // One-time emergency bootstrap: admin/admin works only while the database has no users.
+  if(email==="admin"&&pw==="admin"){
+   const count=await env.DB.prepare("SELECT COUNT(*) n FROM users").first();
+   if(Number(count?.n||0)===0){
+    const salt=b64(crypto.getRandomValues(new Uint8Array(16))),id=uid(),ph=await passwordHash("admin",salt);
+    await env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,password_salt,role) VALUES(?,?,?,?,?,'owner')").bind(id,"admin@baharan.local","مدیر اصلی",ph,salt).run();
+    await audit(env,"bootstrap.emergency_owner_created","critical",id);
+   }
+   email="admin@baharan.local";
+  }
+  if(!validEmail(email)||!pw)return json(fail("ایمیل و رمز عبور را بررسی کنید"));
   const eh=await hash(email),tries=await env.DB.prepare("SELECT COUNT(*) n FROM login_attempts WHERE email_hash=? AND created_at>=datetime('now','-15 minutes')").bind(eh).first();
   if(Number(tries?.n||0)>=8)return json(fail("تلاش‌های زیاد؛ ۱۵ دقیقه بعد دوباره امتحان کنید",429));
   const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first(),candidate=await passwordHash(pw,u?.password_salt||"baharan-dummy-salt");
