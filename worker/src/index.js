@@ -25,14 +25,32 @@ async function route(req,env){
  if(p==="/api/public/courses"&&m==="GET"){const rows=await env.DB.prepare("SELECT id,title_fa,title_en,slug,description_fa,description_en,cover_url,price_toman,hide_price,(SELECT COUNT(*) FROM lessons l WHERE l.course_id=c.id AND l.status='published') lesson_count FROM courses c WHERE status='published' ORDER BY updated_at DESC").all();return json({ok:true,courses:rows.results})}
  if(p==="/api/bootstrap/status"&&m==="GET"){const r=await env.DB.prepare("SELECT COUNT(*) n FROM users WHERE role IN('owner','admin')").first();return json({ok:true,initialized:Number(r?.n||0)>0})}
  if(p==="/api/bootstrap"&&m==="POST"){
-  if(!env.BOOTSTRAP_SECRET||!env.JWT_SECRET)return json(fail("تنظیمات اولیهٔ سرور ناقص است",503));
-  const d=await body(req);if(!d||d.bootstrapSecret!==env.BOOTSTRAP_SECRET)return json(fail("کلید راه‌اندازی معتبر نیست",403));
-  const c=await env.DB.prepare("SELECT COUNT(*) n FROM users").first();if(Number(c?.n||0)>0)return json(fail("راه‌اندازی قبلاً انجام شده است",409));
-  const email=clean(d.email,254).toLowerCase(),name=clean(d.name,80),pw=String(d.password||"");
-  if(!validEmail(email)||name.length<2||pw.length<12)return json(fail("ایمیل معتبر، نام و رمز حداقل ۱۲ کاراکتری وارد کنید"));
-  const salt=b64(crypto.getRandomValues(new Uint8Array(16))),id=uid(),ph=await passwordHash(pw,salt);
-  await env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,password_salt,role) VALUES(?,?,?,?,?,'owner')").bind(id,email,name,ph,salt).run();
-  await audit(env,"bootstrap.owner_created","high",id);return json({ok:true},201)
+  let stage="check_runtime_secrets";
+  const reference=uid();
+  try{
+   if(!env.BOOTSTRAP_SECRET||!env.JWT_SECRET)return json(fail("تنظیمات اولیهٔ سرور ناقص است",503));
+   stage="parse_request";
+   const d=await body(req);
+   if(!d)return json(fail("درخواست نامعتبر است؛ صفحه را تازه‌سازی کنید"));
+   stage="verify_bootstrap_secret";
+   if(d.bootstrapSecret!==env.BOOTSTRAP_SECRET)return json(fail("کلید راه‌اندازی معتبر نیست",403));
+   stage="check_existing_users";
+   const c=await env.DB.prepare("SELECT COUNT(*) n FROM users").first();
+   if(Number(c?.n||0)>0)return json(fail("راه‌اندازی قبلاً انجام شده است",409));
+   stage="validate_owner_fields";
+   const email=clean(d.email,254).toLowerCase(),name=clean(d.name,80),pw=String(d.password||"");
+   if(!validEmail(email)||name.length<2||pw.length<12)return json(fail("ایمیل معتبر، نام و رمز حداقل ۱۲ کاراکتری وارد کنید"));
+   stage="hash_owner_password";
+   const salt=b64(crypto.getRandomValues(new Uint8Array(16))),id=uid(),ph=await passwordHash(pw,salt);
+   stage="insert_owner";
+   await env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,password_salt,role) VALUES(?,?,?,?,?,'owner')").bind(id,email,name,ph,salt).run();
+   stage="write_audit_log";
+   await audit(env,"bootstrap.owner_created","high",id);
+   return json({ok:true},201);
+  }catch(e){
+   console.error("BAHARAN_BOOTSTRAP_FAILURE",JSON.stringify({reference,stage,message:String(e?.message||"unknown").slice(0,240)}));
+   return json({ok:false,error:"خطای داخلی هنگام ساخت مدیر اصلی؛ لطفاً شناسهٔ خطا را برای پشتیبانی نگه دارید.",reference,stage},500);
+  }
  }
  if(p==="/api/auth/login"&&m==="POST"){
   const d=await body(req),email=clean(d?.email,254).toLowerCase(),pw=String(d?.password||"");if(!validEmail(email)||!pw)return json(fail("ایمیل و رمز عبور را بررسی کنید"));
@@ -74,4 +92,4 @@ const em=p.match(/^\/api\/enrollments\/([\w-]+)$/);
  if(p==="/api/ai/chat"&&m==="POST"){if(!env.AI)return json(fail("اتصال هوش مصنوعی هنوز در Cloudflare فعال نشده است",503));if(!admin(me)&&!developer(me))return json(fail("دسترسی این ابزار محدود است",403));const d=await body(req),message=clean(d?.message,4000);if(message.length<2)return json(fail("پیام خالی است"));const recentAi=await env.DB.prepare("SELECT COUNT(*) n FROM ai_messages WHERE user_id=? AND role='user' AND created_at>=datetime('now','-1 minute')").bind(me.id).first();if(Number(recentAi?.n||0)>=8)return json(fail("برای جلوگیری از مصرف ناخواسته، یک دقیقه بعد دوباره پیام بدهید",429));const model=env.AI_MODEL||"@cf/meta/llama-3.1-8b-instruct-fast";const result=await env.AI.run(model,{messages:[{role:"system",content:"You are Baharan Language Academy's Persian-first assistant. Help staff with course planning, language education, lesson outlines and academy operations. Be accurate, concise, and never claim an action was completed unless an API did it."},{role:"user",content:message}],max_tokens:700});const reply=result.response||result.result||"پاسخی دریافت نشد.";await env.DB.prepare("INSERT INTO ai_messages(id,user_id,role,content,model) VALUES(?,?,?,?,?)").bind(uid(),me.id,"user",message,model).run();await env.DB.prepare("INSERT INTO ai_messages(id,user_id,role,content,model) VALUES(?,?,?,?,?)").bind(uid(),me.id,"assistant",String(reply),model).run();await audit(env,"ai.request","info",me.id,{model});return json({ok:true,reply})}
  return json(fail("مسیر موردنظر پیدا نشد",404))
 }
-export default {async fetch(req,env){const h=cors(req,env);if(req.method==="OPTIONS")return new Response(null,{status:204,headers:h});try{const r=await route(req,env);const headers=new Headers(r.headers);for(const [k,v] of Object.entries(h))headers.set(k,v);return new Response(r.body,{status:r.status,headers})}catch(e){try{await audit(env,"system.error","critical",null,{message:String(e?.message||"error").slice(0,200)})}catch{}return json({ok:false,error:"خطای داخلی سرویس؛ گزارش خطا ثبت شد."},500,h)}}};
+export default {async fetch(req,env){const h=cors(req,env);if(req.method==="OPTIONS")return new Response(null,{status:204,headers:h});try{const r=await route(req,env);const headers=new Headers(r.headers);for(const [k,v] of Object.entries(h))headers.set(k,v);return new Response(r.body,{status:r.status,headers})}catch(e){const reference=uid();console.error("BAHARAN_UNHANDLED_FAILURE",JSON.stringify({reference,message:String(e?.message||"error").slice(0,240),path:new URL(req.url).pathname,method:req.method}));try{await audit(env,"system.error","critical",null,{reference,message:String(e?.message||"error").slice(0,200)})}catch{}return json({ok:false,error:"خطای داخلی سرویس؛ گزارش خطا ثبت شد.",reference},500,h)}}};
