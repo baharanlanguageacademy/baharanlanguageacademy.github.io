@@ -16,7 +16,8 @@ export default {
   const headers=cors(request,env); if(request.method==="OPTIONS") return new Response(null,{status:204,headers});
   const url=new URL(request.url); const path=url.pathname.replace(/\/+$/,"")||"/";
   try {
-   if(path==="/"||path==="/api/health") return json({ok:true,service:"Baharan Academy API",status:"online",version:"0.1.0"},200,headers);
+   if(path==="/") return Response.redirect("https://baharanlanguageacademy.github.io/",302);
+   if(path==="/api/health") return json({ok:true,service:"Baharan Academy API",status:"online",version:"0.1.0"},200,headers);
    if(!env.DB) return json({ok:false,error:"Database binding DB is not configured"},503,headers);
    if(path==="/api/bootstrap/status"&&request.method==="GET") { const row=await env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE role IN ('owner','admin')").first(); return json({ok:true,initialized:Number(row?.count||0)>0},200,headers); }
    if(path==="/api/bootstrap"&&request.method==="POST") {
