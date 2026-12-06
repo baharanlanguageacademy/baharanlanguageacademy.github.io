@@ -20,7 +20,7 @@ async function requireUser(req,env,roles){const u=await auth(req,env);if(!u)retu
 async function route(req,env){
  const url=new URL(req.url),p=url.pathname.replace(/\/+$/,"")||"/",m=req.method;
  if(p==="/"||p==="/favicon.ico")return p==="/"?Response.redirect("https://baharanlanguageacademy.github.io/",302):new Response(null,{status:204});
- if(p==="/api/health")return json({ok:true,service:"Baharan Academy",database:!!env.DB,ai:!!env.AI,version:"1.0.0"});
+ if(p==="/api/health")return json({ok:true,service:"Baharan Academy",database:!!env.DB,ai:!!env.AI,authConfigured:!!env.JWT_SECRET&&!!env.BOOTSTRAP_SECRET,version:"1.0.0"});
  if(!env.DB)return json(fail("اتصال پایگاه داده تنظیم نشده است",503));
  if(p==="/api/public/courses"&&m==="GET"){const rows=await env.DB.prepare("SELECT id,title_fa,title_en,slug,description_fa,description_en,cover_url,price_toman,hide_price,(SELECT COUNT(*) FROM lessons l WHERE l.course_id=c.id AND l.status='published') lesson_count FROM courses c WHERE status='published' ORDER BY updated_at DESC").all();return json({ok:true,courses:rows.results})}
  if(p==="/api/bootstrap/status"&&m==="GET"){const r=await env.DB.prepare("SELECT COUNT(*) n FROM users WHERE role IN('owner','admin')").first();return json({ok:true,initialized:Number(r?.n||0)>0})}
