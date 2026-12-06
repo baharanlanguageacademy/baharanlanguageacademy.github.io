@@ -45,7 +45,7 @@ jobs:
               source = Path(name).read_text(encoding="utf-8")
               if expected not in source:
                   raise SystemExit(f"{name} does not use the expected API endpoint")
-              if "baharanlanguageacademy-github-io.baharanlanguageacademy.workers.dev" in source:
+              if "https://baharan-academy-api.baharan-academy.workers.dev" in source:
                   raise SystemExit(f"{name} still contains the obsolete API endpoint")
           for name in ("index.html", "login.html", "dashboard.html", "404.html"):
               if not Path(name).is_file():
