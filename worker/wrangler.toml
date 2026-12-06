@@ -9,3 +9,9 @@ database_id = "fa500d92-a250-497c-9f64-6d1b95fda624"
 
 [vars]
 ALLOWED_ORIGIN = "https://baharanlanguageacademy.github.io"
+
+[[ai]]
+binding = "AI"
+
+[vars]
+AI_MODEL = "@cf/meta/llama-3.1-8b-instruct"
