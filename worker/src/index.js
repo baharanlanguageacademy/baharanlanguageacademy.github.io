@@ -4,7 +4,7 @@ const uid = () => crypto.randomUUID();
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const unb64 = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c=>c.charCodeAt(0));
 const hash = async v => b64(await crypto.subtle.digest("SHA-256",enc.encode(v)));
-async function passwordHash(password,salt){const k=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);return b64(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:310000,hash:"SHA-256"},k,256))}
+async function passwordHash(password,salt){const k=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);return b64(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:100000,hash:"SHA-256"},k,256))}
 async function sign(payload,secret){const h=b64(enc.encode(JSON.stringify({alg:"HS256",typ:"JWT"}))),p=b64(enc.encode(JSON.stringify(payload))),key=await crypto.subtle.importKey("raw",enc.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]),s=await crypto.subtle.sign("HMAC",key,enc.encode(h+"."+p));return h+"."+p+"."+b64(s)}
 async function verify(token,secret){try{const [h,p,s]=token.split("."),k=await crypto.subtle.importKey("raw",enc.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["verify"]),ok=await crypto.subtle.verify("HMAC",k,unb64(s),enc.encode(h+"."+p)),v=JSON.parse(new TextDecoder().decode(unb64(p)));return ok&&v.exp>Date.now()/1000?v:null}catch{return null}}
 const body=async r=>{try{return await r.json()}catch{return null}};
