@@ -36,19 +36,28 @@ jobs:
               raise SystemExit(f"Missing D1 tables: {sorted(missing)}")
           print(f"SQLite migration OK: {len(expected)} required tables created.")
           PY
-      - name: Check frontend API consistency
+      - name: Validate static website content
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          expected = "https://baharanlanguageacademy-github-io.baharanlanguageacademy.workers.dev"
-          for name in ("login.html", "dashboard.html"):
-              source = Path(name).read_text(encoding="utf-8")
-              if expected not in source:
-                  raise SystemExit(f"{name} does not use the expected API endpoint")
-              if "https://baharan-academy-api.baharan-academy.workers.dev" in source:
-                  raise SystemExit(f"{name} still contains the obsolete API endpoint")
-          for name in ("index.html", "login.html", "dashboard.html", "404.html"):
+          html = Path("index.html").read_text(encoding="utf-8")
+          required = [
+              "assets/favicon.svg",
+              "+989904684080",
+              "baharanlanguage@gmail.com",
+              "آموزش حضوری و آنلاین",
+              "اساتید مجرب و متخصص",
+              "تعیین سطح رایگان",
+              "کلاس‌های کودکان، نوجوانان و بزرگسالان",
+              "آموزش مکالمه و آمادگی آزمون‌ها",
+              "محیط آموزشی پویا و دوستانه",
+              "پشتیبانی آموزشی",
+          ]
+          missing = [item for item in required if item not in html]
+          if missing:
+              raise SystemExit(f"Missing static website content: {missing}")
+          for name in ("index.html", "404.html", "privacy.html", "terms.html", "assets/favicon.svg"):
               if not Path(name).is_file():
-                  raise SystemExit(f"Required page missing: {name}")
-          print("Frontend endpoint and page checks passed.")
+                  raise SystemExit(f"Required static asset missing: {name}")
+          print("Static website content and assets checks passed.")
           PY
