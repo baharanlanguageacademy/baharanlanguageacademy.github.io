@@ -15,7 +15,8 @@ async function audit(env,event,severity="info",actor=null,details=null){try{awai
 async function auth(req,env){const a=req.headers.get("Authorization")||"";if(!a.startsWith("Bearer "))return null;const t=await verify(a.slice(7),env.JWT_SECRET);if(!t)return null;const u=await env.DB.prepare("SELECT id,email,display_name,role,status FROM users WHERE id=?").bind(t.sub).first();if(!u||u.status!=="active")return null;if(u.role==="developer"){const da=await env.DB.prepare("SELECT account_type,permissions_json FROM developer_accounts WHERE user_id=?").bind(u.id).first();u.developer_type=da?.account_type||"legacy";try{u.permissions=JSON.parse(da?.permissions_json||"[]")}catch{u.permissions=[]}}return u}
 const fail=(msg,status=400)=>({ok:false,error:msg,status});
 const admin=u=>["owner","admin"].includes(u?.role);
-const developer=u=>["owner","developer"].includes(u?.role);\nconst canDev=(u,p)=>u?.role==="owner"||(u?.role==="developer"&&(u.developer_type==="primary"||u.permissions?.includes(p)));
+const developer=u=>["owner","developer"].includes(u?.role);
+const canDev=(u,p)=>u?.role==="owner"||(u?.role==="developer"&&(u.developer_type==="primary"||u.permissions?.includes(p)));
 async function requireUser(req,env,roles){const u=await auth(req,env);if(!u)return {error:fail("برای ادامه وارد حساب شوید",401)};if(roles&&!roles.includes(u.role))return {error:fail("اجازهٔ دسترسی به این بخش را ندارید",403)};return {user:u}}
 async function route(req,env){
  const url=new URL(req.url),p=url.pathname.replace(/\/+$/,"")||"/",m=req.method;
