@@ -61,8 +61,7 @@ async function route(req,env){
   const admins=await env.DB.prepare("SELECT COUNT(*) n FROM users WHERE role IN ('owner','admin') AND status='active'").first();if(!Number(admins?.n||0))return json(fail("ثبت‌نام زبان‌آموز پس از راه‌اندازی مدیر آکادمی فعال می‌شود.",403));const eh=await hash(email),recent=await env.DB.prepare("SELECT COUNT(*) n FROM login_attempts WHERE email_hash=? AND created_at>=datetime('now','-1 hour')").bind(eh).first();
   if(Number(recent?.n||0)>=5)return json(fail("برای این ایمیل درخواست‌های زیادی ثبت شده؛ بعداً تلاش کنید",429));
   const salt=b64(crypto.getRandomValues(new Uint8Array(16))),ph=await passwordHash(pw,salt),id=uid();
-  try{await env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,password_salt,role) VALUES(?,?,?,?,?,'student')").bind(id,email,name,ph,salt).run();await env.DB.prepare("INSERT INTO user_profiles(user_id,preferred_language,native_language,learning_goal) VALUES(?,?,?,?)").bind(id,language,native,goal).run();}
-  catch(e){return json(fail("این ایمیل قبلاً ثبت شده یا اطلاعات حساب معتبر نیست",409))}
+  try{await env.DB.batch([env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,password_salt,role) VALUES(?,?,?,?,?,'student')").bind(id,email,name,ph,salt),env.DB.prepare("INSERT INTO user_profiles(user_id,preferred_language,native_language,learning_goal) VALUES(?,?,?,?)").bind(id,language,native,goal)])}catch(e){return json(fail("این ایمیل قبلاً ثبت شده یا اطلاعات حساب معتبر نیست",409))}
   await env.DB.prepare("INSERT INTO login_attempts(id,email_hash,succeeded) VALUES(?,?,1)").bind(uid(),eh).run();
   await audit(env,"auth.registered","info",id,{preferred_language:language});
   await env.DB.prepare("INSERT INTO user_activity(id,user_id,actor_user_id,event_type,details_json) VALUES(?,?,?,'account.registered',?)").bind(uid(),id,id,JSON.stringify({preferred_language:language})).run();
