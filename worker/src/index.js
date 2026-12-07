@@ -74,7 +74,7 @@ async function route(req,env){
   const eh=await hash(email),tries=await env.DB.prepare("SELECT COUNT(*) n FROM login_attempts WHERE email_hash=? AND created_at>=datetime('now','-15 minutes')").bind(eh).first();
   if(Number(tries?.n||0)>=8)return json(fail("تلاش‌های زیاد؛ ۱۵ دقیقه بعد دوباره امتحان کنید",429));
   const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first(),candidate=await passwordHash(pw,u?.password_salt||"baharan-dummy-salt");
-  const ok=!!u&&u.status==="active"&&candidate===u.password_hash;
+  const ok=!!u&&u.status==="active"&&u.role!=="developer"&&candidate===u.password_hash;
   await env.DB.prepare("INSERT INTO login_attempts(id,email_hash,succeeded) VALUES(?,?,?)").bind(uid(),eh,ok?1:0).run();
   if(!ok){await audit(env,"auth.failed","warning",null,{email_hash:eh});return json(fail("ایمیل یا رمز عبور اشتباه است",401))}
   await env.DB.prepare("UPDATE users SET last_login_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(u.id).run();
