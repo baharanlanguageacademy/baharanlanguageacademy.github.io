@@ -3,10 +3,10 @@
 .brand-logo{width:46px;height:46px;display:block;object-fit:contain;border-radius:50%;flex:none}.brand-light .brand-logo{width:50px;height:50px}
 .academy-features{margin-top:54px;padding:30px clamp(18px,4vw,48px);background:#f3eeea;border:1px solid #e9e1dc;display:grid;grid-template-columns:.7fr 1.3fr;gap:25px;align-items:center}
 .features-heading h3{margin:12px 0 0;color:var(--green);font-size:21px}.feature-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
-.feature-list li{position:relative;padding-right:25px;color:#59685e;font-size:12px}.feature-list li:before{content:"✓" !important;font-family:var(--font);position:absolute;right:0;top:0;color:#b96f8a;font-size:13px;font-weight:800;line-height:1.8}
+.feature-list li{position:relative;padding-right:25px;color:#59685e;font-size:12px}
 .contact-details{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 22px;font:600 12px var(--latin);color:var(--green)}
 .contact-details a:hover,.footer-contact a:hover{color:var(--pink)}.footer-contact a{direction:ltr;text-align:left;font-family:var(--latin);font-size:10px;overflow-wrap:anywhere}
-.footer-main{grid-template-columns:1.15fr .7fr .7fr 1fr 1.15fr}.ltr .feature-list li{padding-right:0;padding-left:25px}.ltr .feature-list li:before{right:auto;left:0}
+.footer-main{grid-template-columns:1.15fr .7fr .7fr 1fr 1.15fr}.ltr .feature-list li{padding-right:0;padding-left:25px}.ltr 
 @media(max-width:850px){.footer-main{grid-template-columns:1fr 1fr}.academy-features{grid-template-columns:1fr}}
 @media(max-width:620px){.feature-list{grid-template-columns:1fr}.academy-features{margin-top:38px;padding:24px 18px}.footer-contact{grid-column:1/-1}.brand-logo{width:41px;height:41px}}
 
@@ -45,7 +45,7 @@
 .features-heading h3{font-size:17px;color:var(--green)}
 .feature-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 20px}
 .feature-list li{font-size:12px;color:#51645b;display:flex;align-items:flex-start;gap:9px}
-.feature-list li:before{font-family:"bootstrap-icons";content:"\\f26a";color:#c77f99;font-size:15px;flex:none}
+
 .empty-courses.course-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;border:0;background:transparent;min-height:0;text-align:right;align-items:stretch}
 .public-course{background:#fff;border:1px solid #e8e1df;padding:21px;min-width:0;display:flex;flex-direction:column;gap:12px}
 .public-course-top,.public-course-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -57,3 +57,13 @@
 
 /* Responsive feature-card and typography hardening */
 .academy-features,.features-heading,.feature-list,.feature-list li{min-width:0}.feature-list li{overflow-wrap:anywhere;word-break:normal}.auth-card,.dev-card,.dash-shell,.dash-main{font-family:var(--font)}.auth-card button,.dev-card button,.dash-shell button,.dash-shell input,.dash-shell textarea,.dash-shell select{font-family:var(--font)}@media(max-width:850px){.academy-features{grid-template-columns:1fr!important}.feature-list{grid-template-columns:1fr!important}.features-heading h3{overflow-wrap:anywhere}.feature-list li{font-size:13px;padding-right:24px}}
+
+/* Final mobile layout, typography and feature-list repair */
+html,body,button,input,textarea,select{font-family:var(--font)!important}
+.auth-card,.dev-card,.auth-card *,.dev-card *,.dash-shell,.dash-shell *{font-family:var(--font)}
+.feature-list{display:grid!important;grid-template-columns:1fr!important;width:100%;min-width:0;gap:14px 0}
+.feature-list li{display:block!important;position:relative;width:100%;min-width:0;padding:0 26px 0 0!important;margin:0;text-align:right;line-height:2.1;overflow-wrap:anywhere;white-space:normal}
+.feature-list li:before{content:"✓";font-family:var(--font);position:absolute;right:0;top:0;color:#b96f8a;font-size:14px;font-weight:800;line-height:2.1}
+.academy-features{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:18px;width:100%;min-width:0;overflow:hidden;padding:28px clamp(16px,3vw,30px)}
+.features-heading,.feature-list{width:100%;min-width:0}
+@media(max-width:850px){.academy-features{grid-template-columns:minmax(0,1fr)!important}.feature-list{grid-template-columns:minmax(0,1fr)!important}}
