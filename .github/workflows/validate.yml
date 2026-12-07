@@ -78,6 +78,7 @@ jobs:
                   raise SystemExit(f"Required static asset missing: {name}")
           app_js = Path("assets/js/app.js").read_text(encoding="utf-8")
           dashboard_js = Path("assets/js/dashboard.js").read_text(encoding="utf-8")
+          login = Path("login.html").read_text(encoding="utf-8")
           if "meeting_url" in app_js or "meeting_url" in dashboard_js or "schedule_text" in dashboard_js:
               raise SystemExit("Course UI must not expose class meeting links or schedules.")
           worker = Path("worker/src/index.js").read_text(encoding="utf-8")
