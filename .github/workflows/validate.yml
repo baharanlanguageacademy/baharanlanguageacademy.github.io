@@ -90,12 +90,15 @@ jobs:
               raise SystemExit("Public course cards must include the academy registration phone.")
           if "mailto:" in html:
               raise SystemExit("The public website must not rely on email-client actions.")
-          dev_html = Path("baharan-engineering-console-91b7e4c2a85d.html").read_text(encoding="utf-8")
+          dev_html = Path("baharan-sys-4b91e7d2c8a63f5e0b74.html").read_text(encoding="utf-8")
+          dev_login = Path("baharan-portal-8d4c2f91a7e65b3c9f0d.html").read_text(encoding="utf-8")
           dev_js = Path("assets/js/developer.js").read_text(encoding="utf-8")
-          if "dev-diagnostics" not in dev_html or "/api/developer/diagnostics" not in dev_js:
+          if "dev-diagnostics" not in dev_html or "/api/developer/diagnostics" not in dev_js or "noindex,nofollow" not in dev_html or "noindex,nofollow" not in dev_login:
               raise SystemExit("Developer diagnostics panel is incomplete.")
           if "/api/developer/diagnostics" not in worker:
               raise SystemExit("Developer diagnostics API route is missing.")
+          if "baharan-engineering-console-91b7e4c2a85d.html" in dashboard_js or "baharan-engineering-console-91b7e4c2a85d.html" in login:
+              raise SystemExit("Previous developer console route must be retired.")
           if "R2" in dashboard_js:
               raise SystemExit("Book UI must not depend on R2.")
           print("Static website content and assets checks passed.")
