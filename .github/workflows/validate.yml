@@ -90,7 +90,7 @@ jobs:
               raise SystemExit("Public course cards must include the academy registration phone.")
           if "mailto:" in html:
               raise SystemExit("The public website must not rely on email-client actions.")
-          dev_html = Path("developer.html").read_text(encoding="utf-8")
+          dev_html = Path("baharan-engineering-console-91b7e4c2a85d.html").read_text(encoding="utf-8")
           dev_js = Path("assets/js/developer.js").read_text(encoding="utf-8")
           if "dev-diagnostics" not in dev_html or "/api/developer/diagnostics" not in dev_js:
               raise SystemExit("Developer diagnostics panel is incomplete.")
