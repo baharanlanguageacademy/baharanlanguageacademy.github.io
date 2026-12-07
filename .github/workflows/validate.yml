@@ -99,6 +99,8 @@ jobs:
               raise SystemExit("Developer diagnostics API route is missing.")
           if "baharan-engineering-console-91b7e4c2a85d.html" in dashboard_js or "baharan-engineering-console-91b7e4c2a85d.html" in login:
               raise SystemExit("Previous developer console route must be retired.")
+          if "baharan-engineering-console-91b7e4c2a85d.html" in dashboard_js or "baharan-engineering-console-91b7e4c2a85d.html" in login:
+              raise SystemExit("Previous developer console route must be retired.")
           if "R2" in dashboard_js:
               raise SystemExit("Book UI must not depend on R2.")
           print("Static website content and assets checks passed.")
