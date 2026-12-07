@@ -62,9 +62,19 @@ jobs:
               req = urllib.request.Request(base + path, data=data, method=method, headers={"content-type":"application/json"})
               try:
                   with urllib.request.urlopen(req, timeout=20) as response:
-                      return response.status, json.loads(response.read().decode())
+                      raw = response.read().decode()
+                      try:
+                          parsed = json.loads(raw)
+                      except Exception:
+                          raise AssertionError(f"{path} returned non-JSON: HTTP {response.status}, content-type={response.headers.get('content-type')}, body={raw[:500]!r}")
+                      return response.status, parsed
               except urllib.error.HTTPError as error:
-                  return error.code, json.loads(error.read().decode())
+                  raw = error.read().decode()
+                  try:
+                      parsed = json.loads(raw)
+                  except Exception:
+                      parsed = {"raw": raw[:500]}
+                  return error.code, parsed
           status, health = request("/api/health")
           assert status == 200 and health.get("ok") and health.get("database") and health.get("authConfigured"), f"Backend health failed: {health}"
           for path, key in (("/api/public/courses","courses"),("/api/public/books","books")):
