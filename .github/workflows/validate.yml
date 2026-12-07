@@ -40,7 +40,18 @@ jobs:
           book_columns = {row[1] for row in db.execute("PRAGMA table_info(books)")}
           if "object_key" not in book_columns:
               raise SystemExit("Missing books.object_key migration column")
-          print(f"SQLite migrations OK: {len(migration_files)} migrations, {len(expected)} required tables.")
+          diagnostic_queries = [
+              "SELECT COUNT(*) n FROM users",
+              "SELECT status,COUNT(*) n FROM courses GROUP BY status",
+              "SELECT COUNT(*) n FROM lessons",
+              "SELECT status,COUNT(*) n FROM books GROUP BY status",
+              "SELECT status,COUNT(*) n FROM enrollments GROUP BY status",
+              "SELECT COUNT(*) n FROM login_attempts WHERE created_at>=datetime('now','-24 hours')",
+              "SELECT event_type,severity,created_at,details_json FROM audit_logs WHERE severity IN ('high','critical') ORDER BY created_at DESC LIMIT 20",
+          ]
+          for query in diagnostic_queries:
+              db.execute(query).fetchall()
+          print(f"SQLite migrations OK: {len(migration_files)} migrations, {len(expected)} required tables and diagnostic queries.")
           PY
       - name: Validate static website content
         run: |
@@ -77,6 +88,14 @@ jobs:
               raise SystemExit("Self-service course enrollment must remain disabled.")
           if "tel:+989904684080" not in app_js:
               raise SystemExit("Public course cards must include the academy registration phone.")
+          if "mailto:" in html:
+              raise SystemExit("The public website must not rely on email-client actions.")
+          dev_html = Path("developer.html").read_text(encoding="utf-8")
+          dev_js = Path("assets/js/developer.js").read_text(encoding="utf-8")
+          if "dev-diagnostics" not in dev_html or "/api/developer/diagnostics" not in dev_js:
+              raise SystemExit("Developer diagnostics panel is incomplete.")
+          if "/api/developer/diagnostics" not in worker:
+              raise SystemExit("Developer diagnostics API route is missing.")
           if "R2" in dashboard_js:
               raise SystemExit("Book UI must not depend on R2.")
           print("Static website content and assets checks passed.")
