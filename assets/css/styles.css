@@ -67,3 +67,8 @@ html,body,button,input,textarea,select{font-family:var(--font)!important}
 .academy-features{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:18px;width:100%;min-width:0;overflow:hidden;padding:28px clamp(16px,3vw,30px)}
 .features-heading,.feature-list{width:100%;min-width:0}
 @media(max-width:850px){.academy-features{grid-template-columns:minmax(0,1fr)!important}.feature-list{grid-template-columns:minmax(0,1fr)!important}}
+
+/* Registration contact notice and developer diagnostic status */
+.course-contact-notice{margin:8px 0 0!important;font-size:11px!important;color:#6b756e!important;line-height:1.9!important}
+.course-contact-link{width:100%;min-height:40px;margin-top:0;font:700 12px var(--latin)!important;letter-spacing:.3px}
+.status-good,.status-bad{font-size:10px;font-weight:700;white-space:nowrap}.status-good{color:#55c58a}.status-bad{color:#ed8294}
