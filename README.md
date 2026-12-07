@@ -40,9 +40,7 @@ Worker همچنین به دو Secret امن در تنظیمات خودش نیا�
 اگر این دو Secret از قبل روی Worker تنظیم شده باشند، Deploy آن‌ها را حفظ می‌کند. در غیر این صورت، باید یک‌بار در تنظیمات Worker ساخته شوند. پس از Deploy، وضعیت `authConfigured` در `/api/health` باید true باشد.
 
 ## راه‌اندازی پایگاه داده
-Migrationها در `worker/migrations/` نگهداری می‌شوند:
-- `0001_initial.sql`
-- `0002_academy_operations.sql`
+تمام Migrationهای شماره‌گذاری‌شده در `worker/migrations/` به ترتیب نسخه اجرا می‌شوند. اجرای موفق مرحلهٔ `Apply D1 migrations` نشانهٔ آماده شدن ساختار پایگاه داده است.
 
 Workflow آن‌ها را با Wrangler روی D1 از راه دور اجرا می‌کند. اجرای موفق مرحلهٔ `Apply D1 migrations` نشانهٔ آماده شدن ساختار پایگاه داده است.
 
