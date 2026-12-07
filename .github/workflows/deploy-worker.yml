@@ -72,5 +72,7 @@ jobs:
               assert status == 200 and result.get("ok") and isinstance(result.get(key), list), f"{path} failed: {result}"
           status, result = request("/api/auth/register", "POST", {"name":"","email":"invalid","password":"short","preferred_language":"xx"})
           assert status == 400 and not result.get("ok"), f"Invalid signup validation failed unexpectedly: {status} {result}"
+          status, result = request("/api/me")
+          assert status == 401 and not result.get("ok"), f"Protected API must reject anonymous requests: {status} {result}"
           print("Live API smoke tests passed: health, D1/auth configuration, public courses/books, invalid signup safely rejected.")
           PY
