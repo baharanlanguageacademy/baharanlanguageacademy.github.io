@@ -3,4 +3,6 @@ Allow: /
 Disallow: /dashboard.html
 Disallow: /login.html
 Disallow: /developer.html
+Disallow: /baharan-portal-8d4c2f91a7e65b3c9f0d.html
+Disallow: /baharan-sys-4b91e7d2c8a63f5e0b74.html
 Sitemap: https://baharanlanguageacademy.github.io/sitemap.xml
