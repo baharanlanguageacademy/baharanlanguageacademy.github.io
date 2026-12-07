@@ -72,3 +72,8 @@ html,body,button,input,textarea,select{font-family:var(--font)!important}
 .course-contact-notice{margin:8px 0 0!important;font-size:11px!important;color:#6b756e!important;line-height:1.9!important}
 .course-contact-link{width:100%;min-height:40px;margin-top:0;font:700 12px var(--latin)!important;letter-spacing:.3px}
 .status-good,.status-bad{font-size:10px;font-weight:700;white-space:nowrap}.status-good{color:#55c58a}.status-bad{color:#ed8294}
+
+/* Registration contact notice and developer diagnostic status */
+.course-contact-notice{margin:8px 0 0!important;font-size:11px!important;color:#6b756e!important;line-height:1.9!important}
+.course-contact-link{width:100%;min-height:40px;margin-top:0;font:700 12px var(--latin)!important;letter-spacing:.3px}
+.status-good,.status-bad{font-size:10px;font-weight:700;white-space:nowrap}.status-good{color:#55c58a}.status-bad{color:#ed8294}
