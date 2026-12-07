@@ -50,3 +50,27 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx --yes wrangler@4 deploy --config wrangler.toml
+      - name: Smoke test deployed API
+        run: |
+          python3 - <<'PY'
+          import json
+          import urllib.error
+          import urllib.request
+          base = "https://baharan-academy-api.baharanlanguageacademy.workers.dev"
+          def request(path, method="GET", payload=None):
+              data = None if payload is None else json.dumps(payload).encode()
+              req = urllib.request.Request(base + path, data=data, method=method, headers={"content-type":"application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as response:
+                      return response.status, json.loads(response.read().decode())
+              except urllib.error.HTTPError as error:
+                  return error.code, json.loads(error.read().decode())
+          status, health = request("/api/health")
+          assert status == 200 and health.get("ok") and health.get("database") and health.get("authConfigured"), f"Backend health failed: {health}"
+          for path, key in (("/api/public/courses","courses"),("/api/public/books","books")):
+              status, result = request(path)
+              assert status == 200 and result.get("ok") and isinstance(result.get(key), list), f"{path} failed: {result}"
+          status, result = request("/api/auth/register", "POST", {"name":"","email":"invalid","password":"short","preferred_language":"xx"})
+          assert status == 400 and not result.get("ok"), f"Invalid signup validation failed unexpectedly: {status} {result}"
+          print("Live API smoke tests passed: health, D1/auth configuration, public courses/books, invalid signup safely rejected.")
+          PY
